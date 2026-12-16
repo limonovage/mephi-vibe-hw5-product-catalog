@@ -3,13 +3,20 @@ import ProductCard from './ProductCard'
 
 interface ProductListProps {
   products: Product[]
+  favoriteIds: number[]
+  onToggleFavorite: (id: number) => void
 }
 
-export default function ProductList({ products }: ProductListProps) {
+export default function ProductList({ products, favoriteIds, onToggleFavorite }: ProductListProps) {
   return (
     <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
+        <ProductCard
+          key={product.id}
+          product={product}
+          isFavorite={favoriteIds.includes(product.id)}
+          onToggleFavorite={onToggleFavorite}
+        />
       ))}
     </ul>
   )

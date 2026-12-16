@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react'
+import { Route, Routes } from 'react-router-dom'
 import type { Product, ProductsResponse } from './types'
-import RequestState from './components/RequestState'
-import SearchForm from './components/SearchForm'
-import ProductList from './components/ProductList'
+import Navigation from './components/Navigation'
+import CatalogPage from './pages/CatalogPage'
+import FavoritesPage from './pages/FavoritesPage'
+import ProductPage from './pages/ProductPage'
+import NotFoundPage from './pages/NotFoundPage'
 
 export default function App() {
   const [products, setProducts] = useState<Product[]>([])
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const [hasError, setHasError] = useState<boolean>(false)
-  const [query, setQuery] = useState<string>('')
+  const [favoriteIds, setFavoriteIds] = useState<number[]>([])
 
   useEffect(() => {
     let ignore = false
@@ -38,18 +41,54 @@ export default function App() {
     }
   }, [])
 
-  const needle = query.toLowerCase()
-  const visible = products.filter((p) => p.title.toLowerCase().includes(needle))
+  function toggleFavorite(id: number) {
+    setFavoriteIds((current) =>
+      current.includes(id) ? current.filter((x) => x !== id) : [...current, id],
+    )
+  }
 
   return (
     <main className="mx-auto w-full max-w-5xl overflow-x-hidden p-4 sm:p-6">
-      <h1 className="mb-4 text-2xl font-bold break-words">Каталог товаров</h1>
-      <SearchForm onSearch={setQuery} onReset={() => setQuery('')} />
-      <RequestState isLoading={isLoading} hasError={hasError} />
-      {!isLoading && !hasError && visible.length === 0 ? (
-        <p className="break-words">Ничего не найдено</p>
-      ) : null}
-      {!isLoading && !hasError && visible.length > 0 ? <ProductList products={visible} /> : null}
+      <Navigation favoritesCount={favoriteIds.length} />
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <CatalogPage
+              products={products}
+              isLoading={isLoading}
+              hasError={hasError}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={toggleFavorite}
+            />
+          }
+        />
+        <Route
+          path="/favorites"
+          element={
+            <FavoritesPage
+              products={products}
+              isLoading={isLoading}
+              hasError={hasError}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={toggleFavorite}
+            />
+          }
+        />
+        <Route
+          path="/products/:id"
+          element={
+            <ProductPage
+              products={products}
+              isLoading={isLoading}
+              hasError={hasError}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={toggleFavorite}
+            />
+          }
+        />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
     </main>
   )
 }
